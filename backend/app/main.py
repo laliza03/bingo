@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session, text
 from contextlib import asynccontextmanager
 from app.db.connection import engine
-from app.routes.users import router as users_router
+from app.routes import users, activities, boards, leaderboard
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,7 +24,7 @@ app = FastAPI(
 # Configure CORS for frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, replace with specific origins
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000", "http://127.0.0.1:3001"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,18 +35,6 @@ app.include_router(users.router, prefix="/api", tags=["users"])
 app.include_router(activities.router, prefix="/api", tags=["activities"])
 app.include_router(boards.router, prefix="/api", tags=["bingo-boards"])
 app.include_router(leaderboard.router, prefix="/api", tags=["leaderboard"])
-
-# Add CORS middleware for frontend communication
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3001"],  # Next.js default port
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Register routers
-app.include_router(users_router, prefix="/api", tags=["users"])
 
 @app.get("/")
 def root():
@@ -66,4 +54,5 @@ def test_database():
             return {"status": "healthy", "database_connection": "ok", "result": int(result)}
     except Exception as e:
         return {"status": "unhealthy", "error": str(e)}
+
 

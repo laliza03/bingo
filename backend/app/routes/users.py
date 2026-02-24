@@ -1,31 +1,3 @@
-<<<<<<< HEAD
-from fastapi import APIRouter, HTTPException, Depends
-from sqlmodel import Session, select
-from app.models.user import User
-from app.db.connection import engine
-
-router = APIRouter()
-
-def get_session():
-    with Session(engine) as session:
-        yield session
-
-@router.post("/users", response_model=User)
-def create_user(user: User, session: Session = Depends(get_session)):
-    # Check if email already exists
-    existing = session.exec(
-        select(User).where(User.email == user.email)
-    ).first()
-
-    if existing:
-        raise HTTPException(status_code=400, detail="Email already registered")
-
-    # Add to database
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-
-=======
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 from app.models.user import Profile, UserCreate, UserResponse
@@ -76,10 +48,11 @@ def get_user(user_id: uuid_pkg.UUID, session: Session = Depends(get_session)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
->>>>>>> 2fd9aa8563e07bc791731089c24243830535b236
     return user
 
-@router.get("/users", response_model=list[User])
+
+@router.get("/users", response_model=list[UserResponse])
 def list_users(session: Session = Depends(get_session)):
-    users = session.exec(select(User)).all()
+    """List all users"""
+    users = session.exec(select(Profile)).all()
     return users
